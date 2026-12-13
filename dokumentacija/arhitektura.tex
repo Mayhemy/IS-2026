@@ -1,0 +1,48 @@
+\newpage
+\section{Arhitektura sistema}
+
+Sistem se realizuje kao klijent-server veb aplikacija sa troslojnom arhitekturom. Prezentacioni sloj je veb aplikacija koja se otvara u pregledaču, sloj aplikativne logike nalazi se na aplikacionom serveru, a sloj podataka čine baza podataka i skladište fajlova sa materijalima. Arhitektura je odabrana tako da ispuni sledeće zahteve kvaliteta:
+\begin{itemize}
+	\item \textbf{Bezbednost}: pristup imaju samo prijavljeni zaposleni, u skladu sa svojom ulogom, a komunikacija sa serverom je šifrovana (https).
+	\item \textbf{Performanse}: fajlovi materijala su veliki, pa se čuvaju u folderu na serveru, a baza čuva samo njihovu putanju.
+	\item \textbf{Lakoća korišćenja}: sistem se koristi iz pregledača, bez instaliranja posebnih programa.
+	\item \textbf{Lakoća održavanja}: serverski deo je podeljen na podsisteme koji komuniciraju samo preko interfejsa.
+\end{itemize}
+
+Arhitektura zasnovana na mikroservisima nije izabrana jer su podaci sistema jako povezani: zadatak pripada fazi projekta i dodeljuje se članu tima, materijal pripada zadatku, a montaža se sastavlja od odobrenih materijala i scena scenarija. Zbog toga se poslovi sistema ne mogu lako razdvojiti na nezavisne servise, pa bi za sistem ove veličine mikroservisi bili nepotrebni i uneli bi samo dodatnu složenost.
+
+\subsection{Klijenti i podsistemi}
+
+Svi korisnici koriste istu veb aplikaciju, a funkcije koje vide zavise od njihove uloge. Administrator upravlja zaposlenima i nalozima, producent projektima, timovima, budžetom i rokovima, a projektni menadžer fazama, zadacima, pregledom materijala i montaže. Reditelj odobrava verzije scenarija, scenarista ih piše, montažer sastavlja montažu, a ostali članovi tima predaju materijale za svoje zadatke.
+
+Serverski deo aplikacije obrađuje zahteve klijenata, proverava prava pristupa i komunicira sa bazom podataka. Podeljen je na šest podsistema:
+\begin{itemize}
+	\item \textbf{Nalozi} (Autentikacija, Zaposleni) - prijava, korisnički nalozi i podaci o prijavljenom korisniku,
+	\item \textbf{Projekti} (Projekti, Timovi, Faze, Budzet) - filmski projekti, timovi, faze, budžet i rokovi,
+	\item \textbf{Scenario} (Scenariji, OdobravanjeScenarija) - scenariji, scene i odobravanje verzija,
+	\item \textbf{Produkcija} (Zadaci, PredajaMaterijala, PregledMaterijala, PracenjeNapretka) - zadaci, materijali i praćenje napretka,
+	\item \textbf{Montaza} (Montaza) - sastavljanje montaže od odobrenih materijala,
+	\item \textbf{Obavestenja} (Obavestenja) - slanje obaveštenja zaposlenima e-poštom.
+\end{itemize}
+
+Podsistemi međusobno komuniciraju samo preko interfejsa prikazanih na dijagramu komponenti, a spoljašnji interfejsi podsistema odgovaraju slučajevima upotrebe.
+
+\begin{figure}[H]
+	\centering
+	\makebox[\textwidth][c]{%
+		\includegraphics[width=1.2\textwidth]{./dijagrami/arhitektura/dijagram_komponenti.png}
+	}
+	\caption{Dijagram komponenti}
+\end{figure}
+
+\subsection{Isporučivanje sistema}
+
+Korisnici pristupaju sistemu preko veb pregledača, koji sa aplikacionim serverom komunicira putem https protokola. Na aplikacionom serveru, sa operativnim sistemom Ubuntu 24.04 i Javom 21, izvršava se Spring Boot aplikacija \textit{studio.jar} sa ugrađenim Tomcat serverom, u kojoj je svaki podsistem poseban modul (\textit{nalozi.jar}, \textit{projekti.jar} i ostali). Podešavanja sistema nalaze se u fajlu \textit{application.properties}, a fajlovi materijala u folderu \textit{materijali}. Aplikacioni server komunicira sa serverom baze podataka (PostgreSQL 16, šeme Korisnici, Projekti, Scenario, Produkcija i Montaza) putem TCP/IP protokola, a obaveštenja šalje preko spoljašnjeg mejl servera putem SMTP protokola.
+
+\begin{figure}[H]
+	\centering
+	\makebox[\textwidth][c]{%
+		\includegraphics[width=1.2\textwidth]{./dijagrami/arhitektura/dijagram_isporucivanja.png}
+	}
+	\caption{Dijagram isporučivanja}
+\end{figure}
