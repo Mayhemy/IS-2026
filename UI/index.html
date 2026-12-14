@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IS Studio za animirane filmove</title>
+
+    <!-- Rukom pisani font, da tekst na klapi izgleda kao da je pisan kredom -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gochi+Hand&display=swap">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <!-- ===================== PRIJAVA NA SISTEM ===================== -->
+    <!-- Forma stoji preko slike klape (slike/klapa.png).
+         Svaki element je postavljen u jedan red klape - pozicije su u styles.css. -->
+    <section id="login-ekran">
+        <form class="klapa">
+
+            <!-- Gornji red klape: ispod natpisa "SCENE" i "FILM" -->
+            <div class="klapa-naslov levo">Prijava</div>
+            <div class="klapa-naslov desno">Studio IS</div>
+
+            <!-- Drugi red: korisničko ime -->
+            <label class="klapa-red red-1">
+                <span>Korisničko ime</span>
+                <input type="text" autocomplete="username" spellcheck="false">
+            </label>
+
+            <!-- Treći red: lozinka -->
+            <label class="klapa-red red-2">
+                <span>Lozinka</span>
+                <input type="password" autocomplete="current-password">
+            </label>
+
+            <!-- Četvrti red: link levo, dve male ćelije desno -->
+            <a class="klapa-link">Zaboravljena lozinka?</a>
+            <div class="klapa-mala take"><small>Take</small><b>1</b></div>
+            <div class="klapa-mala datum"><small>Datum</small><b>—</b></div>
+
+            <!-- Donji red: dugme (za sada ništa ne radi) -->
+            <button class="klapa-dugme" type="button">Prijavi se ▸</button>
+        </form>
+    </section>
+
+</body>
+</html>
