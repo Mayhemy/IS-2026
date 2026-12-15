@@ -65,13 +65,10 @@ function prikaziPocetnu() {
     $('#uloga-korisnika').textContent = korisnik.uloga;
 
     // Meni - za sada samo jedna stavka (u sledećem commitu zavisi od uloge)
-    $('#navigacija').innerHTML = `
-        <a href="#" class="aktivno"><i class="fa-solid fa-house"></i><span>Početna</span></a>`;
-
-    // Sadržaj početne strane
-    $('#sadrzaj').innerHTML = `
-        <h1>Zdravo, ${korisnik.ime}!</h1>
-        <p class="podnaslov">Prijavljeni ste kao ${korisnik.uloga}.</p>`;
+    
+         // Otvori početnu stranu (meni i sadržaj crta funkcija prikazi)
+    location.hash = '#/pocetna';
+    prikazi();   
 }
 
 function odjava() {
@@ -82,6 +79,66 @@ function odjava() {
     $('#login-greska').textContent = '';
     $('#aplikacija').hidden = true;
     $('#login-ekran').hidden = false;
+    location.hash = '';                     // briše adresu strane, npr. #/zaposleni
+}
+
+
+
+/* ---------- MENI PO ULOGAMA ---------- */
+
+// Sve stavke menija: naziv i ikonica (ikonice se biraju na fontawesome.com/icons)
+const STAVKE = {
+    pocetna:   { naziv: 'Početna',   ikona: 'fa-house' },
+    zaposleni: { naziv: 'Zaposleni', ikona: 'fa-users' }
+};
+
+// Koje stavke vidi koja uloga. Uloga koje još nema ovde vidi samo Početnu.
+const MENI_PO_ULOGAMA = {
+    'Administrator': ['pocetna', 'zaposleni']
+};
+
+function meniZaUlogu(uloga) {
+    return MENI_PO_ULOGAMA[uloga] || ['pocetna'];
+}
+
+
+/* ---------- STRANE ----------
+   Svaka strana je funkcija koja vraća HTML za desni deo ekrana. */
+const STRANE = {
+    pocetna: () => `
+        <h1>Zdravo, ${korisnik.ime}!</h1>
+        <p class="podnaslov">Prijavljeni ste kao ${korisnik.uloga}.</p>`,
+
+    zaposleni: () => `
+        <h1>Zaposleni</h1>
+        <p class="podnaslov">Upravljanje zaposlenima i korisničkim nalozima.</p>
+        <div class="uskoro">Ovde će biti spisak zaposlenih.</div>`
+};
+
+
+/* ---------- PRIKAZ STRANE ----------
+   Adresa u pregledaču određuje stranu: index.html#/zaposleni → strana "zaposleni" */
+function prikazi() {
+    if (!korisnik) return;                  // niko nije prijavljen - nema šta da se prikaže
+
+    const strana = location.hash.replace('#/', '') || 'pocetna';
+    const dozvoljene = meniZaUlogu(korisnik.uloga);
+
+    // Meni: jedna stavka za svaku dozvoljenu stranu, trenutna je crna (aktivno)
+    $('#navigacija').innerHTML = dozvoljene.map(kljuc => `
+        <a href="#/${kljuc}" class="${kljuc === strana ? 'aktivno' : ''}">
+            <i class="fa-solid ${STAVKE[kljuc].ikona}"></i><span>${STAVKE[kljuc].naziv}</span>
+        </a>`).join('');
+
+    // Zaštita: strana koja nije u meniju ove uloge se ne prikazuje
+    if (!dozvoljene.includes(strana) || !STRANE[strana]) {
+        $('#sadrzaj').innerHTML = `
+            <h1>Nemate pristup</h1>
+            <p class="podnaslov">Ova strana nije dostupna za vašu ulogu.</p>`;
+        return;
+    }
+
+    $('#sadrzaj').innerHTML = STRANE[strana]();
 }
 
 
@@ -142,3 +199,9 @@ $('#zaboravljena-lozinka').addEventListener('click', () => {
 });
 
 $('#odjava').addEventListener('click', odjava);
+
+
+
+// Kad se promeni adresa (klik na stavku menija, ili Nazad u pregledaču), prikaži novu stranu
+window.addEventListener('hashchange', prikazi);
+

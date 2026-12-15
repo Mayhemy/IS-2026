@@ -290,3 +290,17 @@ main h1 {
     font-size: 2.4rem;
 }
 main .podnaslov { margin: 4px 0 24px; color: #666; }
+
+
+/* ---------- NOVO U COMMITU 4 ---------- */
+
+/* Okvir za stranu koja još nije napravljena */
+.uskoro {
+    border: 2px dashed #bdbdb8;
+    border-radius: 10px;
+    padding: 48px 24px;
+    text-align: center;
+    color: #888;
+    font-family: var(--font-kreda);
+    font-size: 1.4rem;
+}
