@@ -20,26 +20,22 @@ body {
 #login-ekran {
     min-height: 100vh;
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
     padding: 16px;
     background: radial-gradient(circle at 50% 40%, #ffffff 0%, #ececea 60%, #d9d9d6 100%);
 }
 
-/* ---------- KLAPA ----------
-   Slika je kvadratna, pa procenti važe i za širinu i za visinu.
-   Izmereno na slike/klapa.png (u % veličine slike):
-     gornji red (SCENE | FILM): 36.8% - 49.6%
-     red 1: 50.0% - 57.6%        red 2: 57.9% - 66.4%
-     red 3: 66.9% - 74.7%, pregrade na 64.2% i 75.3%
-     donji red: 75.2% - 84.5%    tabla po širini: 15% - 85%      */
+
 .klapa {
     position: relative;                 /* elementi unutra se postavljaju u odnosu na klapu */
     width: min(680px, 96vw);
     aspect-ratio: 1 / 1;                /* uvek kvadrat, kao slika */
     background: url('slike/klapa.png') center / 100% 100% no-repeat;
-    container-type: inline-size;        /* omogućava cqw: 1cqw = 1% širine klape */
+    container-type: inline-size;        
     filter: drop-shadow(0 18px 22px rgba(0,0,0,.25));
+    margin-bottom: calc(min(680px, 96vw) * -0.13);   /* slika ima prazan prostor ispod klape */
     font-family: var(--font-kreda);
     color: var(--kreda);
 }
@@ -147,3 +143,91 @@ body {
     transition: background .15s, color .15s;
 }
 .klapa-dugme:hover { background: var(--kreda); color: #111; }
+
+
+/* Atribut hidden sakriva element (inače ga display: flex iznad pregazi) */
+[hidden] { display: none !important; }
+
+
+/* Klapa se trese kad je prijava pogrešna */
+.klapa.trese { animation: trese .4s; }
+@keyframes trese {
+    20%, 60% { transform: translateX(-1.2%); }
+    40%, 80% { transform: translateX(1.2%); }
+}
+
+/* Fokus na dugmetu kad se stigne tasterom Tab */
+.klapa-dugme:focus-visible { background: var(--kreda); color: #111; outline: none; }
+
+
+/* Poruka i demo nalozi moraju biti IZNAD praznog donjeg dela slike klape,
+   inače ga klapa prekrije i dugmad ne mogu da se kliknu */
+.login-greska, .demo-nalozi { position: relative; z-index: 1; }
+
+/* Poruka o grešci ispod klape */
+.login-greska {
+    min-height: 1.4em;
+    margin: 0;
+    text-align: center;
+    font-weight: 600;
+    color: #111;
+}
+
+
+/* Demo nalozi */
+.demo-nalozi {
+    width: min(580px, 86vw);
+    margin-top: 6px;
+    padding-top: 14px;
+    border-top: 1px solid #c8c8c4;
+    font-size: .82rem;
+    color: #555;
+    text-align: center;
+}
+.demo-nalozi b { color: #111; }
+.demo-nalozi .cipovi {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 10px;
+}
+.demo-nalozi button {
+    border: 1.5px solid #111;
+    background: white;
+    color: #111;
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: .78rem;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background .15s, color .15s;
+}
+.demo-nalozi button:hover { background: #111; color: white; }
+
+
+
+/* Privremeni ekran posle prijave */
+#pocetna-ekran {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: #f4f4f2;
+    color: #111;
+}
+#pocetna-ekran h1 { font-family: var(--font-kreda); font-size: 2.6rem; font-weight: normal; margin: 0; }
+.dugme-crno {
+    margin-top: 14px;
+    padding: 9px 22px;
+    background: #111;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: .95rem;
+    cursor: pointer;
+}
+.dugme-crno:hover { background: #333; }

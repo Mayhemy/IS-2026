@@ -15,7 +15,7 @@
     <!-- Forma stoji preko slike klape (slike/klapa.png).
          Svaki element je postavljen u jedan red klape - pozicije su u styles.css. -->
     <section id="login-ekran">
-        <form class="klapa">
+            <form class="klapa" id="login-forma" novalidate>
 
             <!-- Gornji red klape: ispod natpisa "SCENE" i "FILM" -->
             <div class="klapa-naslov levo">Prijava</div>
@@ -24,24 +24,48 @@
             <!-- Drugi red: korisničko ime -->
             <label class="klapa-red red-1">
                 <span>Korisničko ime</span>
-                <input type="text" autocomplete="username" spellcheck="false">
+                    <input id="korisnicko" type="text" autocomplete="username" spellcheck="false">
             </label>
 
             <!-- Treći red: lozinka -->
             <label class="klapa-red red-2">
                 <span>Lozinka</span>
-                <input type="password" autocomplete="current-password">
+                    <input id="lozinka" type="password" autocomplete="current-password">
             </label>
 
             <!-- Četvrti red: link levo, dve male ćelije desno -->
-            <a class="klapa-link">Zaboravljena lozinka?</a>
-            <div class="klapa-mala take"><small>Take</small><b>1</b></div>
-            <div class="klapa-mala datum"><small>Datum</small><b>—</b></div>
+            <a class="klapa-link" id="zaboravljena-lozinka">Zaboravljena lozinka?</a>
+            <div class="klapa-mala take"><small>Take</small><b id="take-broj">1</b></div>
+            <div class="klapa-mala datum"><small>Datum</small><b id="danasnji-datum">—</b></div>
 
-            <!-- Donji red: dugme (za sada ništa ne radi) -->
-            <button class="klapa-dugme" type="button">Prijavi se ▸</button>
+            <!-- Donji red: dugme  -->
+            <button class="klapa-dugme" type="submit">Prijavi se ▸</button>
         </form>
+        
+        <!-- Poruka o grešci (popunjava je app.js) -->
+        <p class="login-greska" id="login-greska"></p>
+
+        <!-- Demo nalozi (dugmad pravi app.js iz podaci.js) -->
+        <div class="demo-nalozi">
+            Demo nalozi (lozinka za sve: <b>lozinka123</b>):
+            <div class="cipovi" id="demo-cipovi"></div>
+        </div>
+
     </section>
 
+    
+    <!-- ===================== POSLE PRIJAVE (privremeno) ===================== -->
+    <!-- Ovo je samo provera da prijava radi. -->
+    <section id="pocetna-ekran" hidden>
+        <h1 id="pozdrav"></h1>
+        <p>Uloga: <b id="uloga"></b></p>
+        <button class="dugme-crno" id="odjava" type="button">Odjavi se</button>
+    </section>
+
+
+
+    <script src="podaci.js"></script>
+    <script src="app.js"></script>
+    
 </body>
 </html>
