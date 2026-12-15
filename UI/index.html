@@ -7,6 +7,9 @@
 
     <!-- Rukom pisani font, da tekst na klapi izgleda kao da je pisan kredom -->
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gochi+Hand&display=swap">
+        <!-- Ikonice (Font Awesome) - koriste se u meniju -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -54,18 +57,28 @@
     </section>
 
     
-    <!-- ===================== POSLE PRIJAVE (privremeno) ===================== -->
-    <!-- Ovo je samo provera da prijava radi. -->
-    <section id="pocetna-ekran" hidden>
-        <h1 id="pozdrav"></h1>
-        <p>Uloga: <b id="uloga"></b></p>
-        <button class="dugme-crno" id="odjava" type="button">Odjavi se</button>
-    </section>
+        <!-- ===================== APLIKACIJA (posle prijave) ===================== -->
+    <div id="aplikacija" hidden>
+
+        <!-- Levo: meni u obliku filmske trake. Svaki "kadar" je jedno belo polje trake. -->
+        <aside class="sidebar">
+            <div class="kadar logo-kadar"><i class="fa-solid fa-film"></i><span>Studio IS</span></div>
+            <nav id="navigacija"></nav>
+            <div class="kadar korisnik-kadar">
+                <strong id="ime-korisnika"></strong>
+                <span id="uloga-korisnika"></span>
+            </div>
+            <button class="kadar" id="odjava" type="button"><i class="fa-solid fa-right-from-bracket"></i><span>Odjavi se</span></button>
+        </aside>
+
+        <!-- Desno: sadržaj strane (popunjava ga app.js) -->
+        <main id="sadrzaj"></main>
+    </div>
 
 
 
     <script src="podaci.js"></script>
     <script src="app.js"></script>
-    
+
 </body>
 </html>

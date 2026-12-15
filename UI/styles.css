@@ -206,28 +206,87 @@ body {
 .demo-nalozi button:hover { background: #111; color: white; }
 
 
+/* ---------- RASPORED POSLE PRIJAVE ---------- */
 
-/* Privremeni ekran posle prijave */
-#pocetna-ekran {
+/* Meni levo, sadržaj desno */
+#aplikacija {
+    display: flex;
     min-height: 100vh;
+    background: #f4f4f2;
+    color: #111;
+}
+
+/* ---------- SIDEBAR - FILMSKA TRAKA ----------
+    Svaki element u traci je tačno jedan kadar, pa tekst uvek upadne u belo polje.
+  */
+.sidebar {
+    --traka: 200px;                                  
+    --kadar: calc(var(--traka) * 116 / 236);         
+    width: var(--traka);
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    position: sticky;                                 /* traka stoji dok se sadržaj skroluje */
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    scrollbar-width: none;                            /* sakriva traku za skrolovanje */
+    background: #ffffff url('slike/filmska-traka.png') 0 0 / var(--traka) var(--kadar) repeat-y;
+    background-attachment: local;                     /* pozadina se skroluje zajedno sa menijem */
+    font-family: var(--font-kreda);
+}
+.sidebar::-webkit-scrollbar { display: none; }
+.sidebar nav { display: flex; flex-direction: column; }
+
+/* Jedno belo polje na traci */
+.sidebar .kadar,
+.sidebar nav a {
+    flex-shrink: 0;
+    width: calc(var(--traka) * 149 / 236);
+    height: calc(var(--kadar) * 84 / 116);
+    margin: calc(var(--kadar) * 8 / 116) 0 calc(var(--kadar) * 24 / 116) calc(var(--traka) * 45 / 236);
+    border-radius: calc(var(--traka) * 7 / 236);
+    padding: 4px 6px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 6px;
-    background: #f4f4f2;
+    gap: 4px;
+    text-align: center;
+    line-height: 1.05;
     color: #111;
+    text-decoration: none;
+    font-size: 1.05rem;
+    transition: background .15s, color .15s;
 }
-#pocetna-ekran h1 { font-family: var(--font-kreda); font-size: 2.6rem; font-weight: normal; margin: 0; }
-.dugme-crno {
-    margin-top: 14px;
-    padding: 9px 22px;
-    background: #111;
-    color: white;
+.sidebar nav a i, .sidebar .kadar i { font-size: 1.1rem; }
+
+.sidebar nav a:hover, .sidebar #odjava:hover { background: #e6e6e3; }
+.sidebar nav a.aktivno { background: #111; color: #fff; }
+
+.sidebar .logo-kadar { font-size: 1.25rem; }
+.sidebar .logo-kadar i { font-size: 1.4rem; }
+
+.sidebar .korisnik-kadar strong { font-weight: normal; font-size: 1.05rem; }
+.sidebar .korisnik-kadar span { font-size: .85rem; color: #666; }
+
+.sidebar #odjava {
+    background: transparent;
     border: none;
-    border-radius: 6px;
-    font-family: inherit;
-    font-size: .95rem;
     cursor: pointer;
+    font-family: inherit;
 }
-.dugme-crno:hover { background: #333; }
+
+/* ---------- SADRŽAJ DESNO ---------- */
+main {
+    flex: 1;
+    min-width: 0;
+    padding: 32px 40px;
+}
+main h1 {
+    margin: 0;
+    font-family: var(--font-kreda);
+    font-weight: normal;
+    font-size: 2.4rem;
+}
+main .podnaslov { margin: 4px 0 24px; color: #666; }

@@ -58,9 +58,20 @@ function prijava(korisnickoIme, lozinka) {
 /* ---------- PRELAZ IZMEĐU EKRANA ---------- */
 function prikaziPocetnu() {
     $('#login-ekran').hidden = true;
-    $('#pocetna-ekran').hidden = false;
-    $('#pozdrav').textContent = `Dobrodošli, ${korisnik.ime} ${korisnik.prezime}!`;
-    $('#uloga').textContent = korisnik.uloga;
+    $('#aplikacija').hidden = false;
+
+    // Donji deo trake: ko je prijavljen
+    $('#ime-korisnika').textContent = `${korisnik.ime} ${korisnik.prezime}`;
+    $('#uloga-korisnika').textContent = korisnik.uloga;
+
+    // Meni - za sada samo jedna stavka (u sledećem commitu zavisi od uloge)
+    $('#navigacija').innerHTML = `
+        <a href="#" class="aktivno"><i class="fa-solid fa-house"></i><span>Početna</span></a>`;
+
+    // Sadržaj početne strane
+    $('#sadrzaj').innerHTML = `
+        <h1>Zdravo, ${korisnik.ime}!</h1>
+        <p class="podnaslov">Prijavljeni ste kao ${korisnik.uloga}.</p>`;
 }
 
 function odjava() {
@@ -69,7 +80,7 @@ function odjava() {
     $('#take-broj').textContent = take;
     $('#login-forma').reset();              // briše uneto korisničko ime i lozinku
     $('#login-greska').textContent = '';
-    $('#pocetna-ekran').hidden = true;
+    $('#aplikacija').hidden = true;
     $('#login-ekran').hidden = false;
 }
 
