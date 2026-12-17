@@ -122,6 +122,48 @@ function meniZaUlogu(uloga) {
 }
 
 
+
+
+/* ---------- POMOĆNE FUNKCIJE ZA PRIKAZ ---------- */
+
+// '2027-03-31' → '31.03.2027.'
+function datum(d) {
+    if (!d) return '—';
+    const [godina, mesec, dan] = d.split('-');
+    return `${dan}.${mesec}.${godina}.`;
+}
+
+// 120000, 'EUR' → '120.000 EUR'
+function novac(iznos, valuta) {
+    return iznos.toLocaleString('sr-RS') + ' ' + valuta;
+}
+
+// Mala oznaka statusa. Svaki status ima svoj izgled (klasa u styles.css).
+function bedz(status) {
+    const klase = { 'U pripremi': 'svetao', 'U toku': 'taman', 'Završen': 'okvir' };
+    return `<span class="bedz ${klase[status] || ''}">${status}</span>`;
+}
+
+// Jedna kartica projekta
+function karticaProjekta(p) {
+    return `
+        <div class="kartica">
+            <div class="kartica-vrh">
+                <span class="siva">#${p.id_projekta}</span>
+                ${bedz(p.status)}
+            </div>
+            <h3>${p.naziv}</h3>
+            <p class="opis">${p.opis}</p>
+            <dl>
+                <dt>Žanr</dt>       <dd>${p.zanr}</dd>
+                <dt>Naručilac</dt>  <dd>${p.narucilac}</dd>
+                <dt>Trajanje</dt>   <dd>${p.trajanje}</dd>
+                <dt>Rok</dt>        <dd>${datum(p.datum_zavrsetka)}</dd>
+                <dt>Budžet</dt>     <dd>${novac(p.ukupni_budzet, p.valuta)}</dd>
+            </dl>
+        </div>`;
+}
+
 /* ---------- STRANE ----------
    Svaka strana je funkcija koja vraća HTML za desni deo ekrana. */
 const STRANE = {
@@ -136,10 +178,29 @@ const STRANE = {
 
         ,
 
-    projekti: () => `
-        <h1>Filmski projekti</h1>
-        <p class="podnaslov">Kreiranje projekata i formiranje produkcionog tima.</p>
-        <div class="uskoro">Ovde će biti spisak projekata.</div>`,
+        projekti: () => {
+        // Producent vidi samo svoje projekte, projektni menadžer vidi sve
+        const lista = korisnik.uloga === 'Producent'
+            ? PROJEKTI.filter(p => p.producent === korisnik.id_zaposlenog)
+            : PROJEKTI;
+
+        // Samo producent može da kreira projekat (dugme za sada ne radi ništa)
+        const dugme = korisnik.uloga === 'Producent'
+            ? `<button class="dugme" type="button"><i class="fa-solid fa-plus"></i> Kreiraj projekat</button>`
+            : '';
+
+        return `
+            <div class="zaglavlje-strane">
+                <div>
+                    <h1>Filmski projekti</h1>
+                    <p class="podnaslov">Ukupno projekata: ${lista.length}</p>
+                </div>
+                ${dugme}
+            </div>
+            <div class="grid">
+                ${lista.map(karticaProjekta).join('')}
+            </div>`;
+    },
 
     budzet: () => `
         <h1>Budžet i rokovi</h1>

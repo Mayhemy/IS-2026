@@ -292,7 +292,7 @@ main h1 {
 main .podnaslov { margin: 4px 0 24px; color: #666; }
 
 
-/* ---------- NOVO U COMMITU 4 ---------- */
+
 
 /* Okvir za stranu koja još nije napravljena */
 .uskoro {
@@ -304,3 +304,89 @@ main .podnaslov { margin: 4px 0 24px; color: #666; }
     font-family: var(--font-kreda);
     font-size: 1.4rem;
 }
+
+
+/* ---------- NOVO- PROJEKTI ---------- */
+
+/* Naslov strane levo, dugme desno */
+.zaglavlje-strane {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+/* Crno dugme */
+.dugme {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 16px;
+    background: #111;
+    color: #fff;
+    border: 2px solid #111;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: .92rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .15s, color .15s;
+}
+.dugme:hover { background: #fff; color: #111; }
+
+/* Kartice poređane u kolone - koliko god staje u širinu */
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+    gap: 20px;
+}
+
+/* Kartica: bela, crni okvir i "nacrtana" senka */
+.kartica {
+    background: #fff;
+    border: 2px solid #111;
+    border-radius: 12px;
+    padding: 18px 20px;
+    box-shadow: 5px 5px 0 #111;
+}
+.kartica-vrh {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.kartica h3 {
+    margin: 10px 0 4px;
+    font-family: var(--font-kreda);
+    font-weight: normal;
+    font-size: 1.7rem;
+}
+.kartica .opis { margin: 0 0 14px; color: #555; font-size: .9rem; }
+
+/* Spisak podataka: naziv levo, vrednost desno */
+.kartica dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 6px 14px;
+    margin: 0;
+    padding-top: 12px;
+    border-top: 1.5px dashed #c8c8c4;
+    font-size: .88rem;
+}
+.kartica dt { color: #777; }
+.kartica dd { margin: 0; text-align: right; font-weight: 600; }
+
+.siva { color: #888; font-size: .85rem; }
+
+/* Oznake statusa */
+.bedz {
+    display: inline-block;
+    padding: 3px 11px;
+    border-radius: 20px;
+    font-size: .76rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+.bedz.svetao { background: #e6e6e3; color: #333; }       /* U pripremi */
+.bedz.taman  { background: #111; color: #fff; }           /* U toku */
+.bedz.okvir  { border: 1.5px solid #111; color: #111; }   /* Završen */

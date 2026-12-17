@@ -16,3 +16,16 @@ const ZAPOSLENI = [
     // Deaktiviran nalog - za proveru toka A4 (prijava nije dozvoljena)
     { id_zaposlenog: 6, ime: 'Petar',  prezime: 'Marić',      email: 'petar@studio.rs',  telefon: '0666666666', datum_zaposlenja: '2018-01-15', uloga: 'Animator',           korisnicko_ime: 'bivsi',     lozinka: 'lozinka123', deaktiviran_nalog: true,  datum_poslednje_prijave: null, privremena_lozinka: false }
 ];
+
+
+
+/* =========================================================
+   Demo projekti - polja su ista kao u tabeli Projekat
+   producent = id_zaposlenog producenta (veza ka tabeli Zaposleni)
+   ========================================================= */
+
+const PROJEKTI = [
+    { id_projekta: 1, producent: 2, naziv: 'Lisica i mesec', zanr: 'Bajka', opis: 'Kratkometražni film o lisici koja želi da dohvati mesec.', trajanje: '00:12:00', narucilac: 'RTS', status: 'U toku', datum_kreiranja: '2026-09-01', datum_zavrsetka: '2027-03-31', ukupni_budzet: 120000, valuta: 'EUR' },
+    { id_projekta: 2, producent: 2, naziv: 'Robot Bata', zanr: 'Avantura', opis: 'Serijal o malom robotu koji uči kako da bude prijatelj.', trajanje: '00:22:00', narucilac: 'Netflix', status: 'U pripremi', datum_kreiranja: '2026-11-20', datum_zavrsetka: '2027-12-31', ukupni_budzet: 450000, valuta: 'EUR' },
+    { id_projekta: 3, producent: 2, naziv: 'Zimska priča', zanr: 'Porodični', opis: 'Novogodišnja priča o snesku koji ne želi da se otopi.', trajanje: '00:08:30', narucilac: 'Studio B', status: 'Završen', datum_kreiranja: '2025-10-01', datum_zavrsetka: '2026-01-15', ukupni_budzet: 60000, valuta: 'EUR' }
+];
