@@ -89,13 +89,24 @@ function odjava() {
 // Sve stavke menija: naziv i ikonica (ikonice se biraju na fontawesome.com/icons)
 const STAVKE = {
     pocetna:   { naziv: 'Početna',   ikona: 'fa-house' },
-    zaposleni: { naziv: 'Zaposleni', ikona: 'fa-users' }
+    zaposleni: { naziv: 'Zaposleni', ikona: 'fa-users' },
+    projekti:  { naziv: 'Projekti',  ikona: 'fa-clapperboard' },
+    budzet:    { naziv: 'Budžet i rokovi', ikona: 'fa-coins' },
+    faze:      { naziv: 'Faze produkcije', ikona: 'fa-layer-group' },
+    zadaci:    { naziv: 'Zadaci',    ikona: 'fa-list-check' },
+    pregled:   { naziv: 'Pregled materijala', ikona: 'fa-magnifying-glass' },
+    scenario:  { naziv: 'Scenario',  ikona: 'fa-scroll' },
+    moji:      { naziv: 'Moji zadaci', ikona: 'fa-clipboard-list' }
 };
 
 // Koje stavke vidi koja uloga. Uloga koje još nema ovde vidi samo Početnu.
 const MENI_PO_ULOGAMA = {
-    'Administrator': ['pocetna', 'zaposleni']
+    'Administrator': ['pocetna', 'zaposleni'],
+    'Producent':     ['pocetna', 'projekti', 'budzet'],
+    'Projektni menadžer': ['pocetna', 'projekti', 'faze', 'zadaci', 'pregled'],
+    'Reditelj':      ['pocetna', 'scenario', 'moji']
 };
+
 
 function meniZaUlogu(uloga) {
     return MENI_PO_ULOGAMA[uloga] || ['pocetna'];
@@ -113,7 +124,47 @@ const STRANE = {
         <h1>Zaposleni</h1>
         <p class="podnaslov">Upravljanje zaposlenima i korisničkim nalozima.</p>
         <div class="uskoro">Ovde će biti spisak zaposlenih.</div>`
+
+        ,
+
+    projekti: () => `
+        <h1>Filmski projekti</h1>
+        <p class="podnaslov">Kreiranje projekata i formiranje produkcionog tima.</p>
+        <div class="uskoro">Ovde će biti spisak projekata.</div>`,
+
+    budzet: () => `
+        <h1>Budžet i rokovi</h1>
+        <p class="podnaslov">Planiranje budžeta po fazama i evidencija troškova.</p>
+        <div class="uskoro">Ovde će biti budžet po fazama.</div>`,
+
+        faze: () => `
+        <h1>Faze produkcije</h1>
+        <p class="podnaslov">Definisanje faza i njihovog redosleda za projekat.</p>
+        <div class="uskoro">Ovde će biti spisak faza.</div>`,
+
+    zadaci: () => `
+        <h1>Zadaci</h1>
+        <p class="podnaslov">Kreiranje zadataka i dodela članovima tima.</p>
+        <div class="uskoro">Ovde će biti spisak zadataka.</div>`,
+
+    pregled: () => `
+        <h1>Pregled materijala</h1>
+        <p class="podnaslov">Odobravanje predatih materijala ili vraćanje na doradu.</p>
+        <div class="uskoro">Ovde će biti materijali koji čekaju pregled.</div>`,
+
+    scenario: () => `
+        <h1>Scenario</h1>
+        <p class="podnaslov">Verzije scenarija i njihove scene.</p>
+        <div class="uskoro">Ovde će biti verzije scenarija.</div>`,
+
+    moji: () => `
+        <h1>Moji zadaci</h1>
+        <p class="podnaslov">Zadaci koji su vam dodeljeni.</p>
+        <div class="uskoro">Ovde će biti vaši zadaci.</div>`
+
+
 };
+
 
 
 /* ---------- PRIKAZ STRANE ----------
