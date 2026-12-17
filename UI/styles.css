@@ -444,3 +444,30 @@ tbody tr:hover td { background: #f7f7f5; }
     color: #111;
     background: repeating-linear-gradient(-45deg, #fff 0 5px, #ddd 5px 10px);
 }
+
+
+
+/* ---------- NOVO MOJI ZADACI ---------- */
+
+/* Podnaslov iznad grupe kartica ("Aktivni", "Završeni") */
+.naslov-sekcije {
+    margin: 28px 0 14px;
+    font-family: var(--font-kreda);
+    font-weight: normal;
+    font-size: 1.6rem;
+    border-bottom: 2px solid #111;
+    display: inline-block;
+}
+
+/* Dugme preko cele širine kartice */
+.dugme.siroko { width: 100%; justify-content: center; margin-top: 16px; }
+
+/* Tekst umesto dugmeta (npr. "Čeka pregled") */
+.napomena {
+    margin: 16px 0 0;
+    padding: 9px;
+    border: 1.5px dashed #111;
+    border-radius: 8px;
+    text-align: center;
+    font-size: .88rem;
+}

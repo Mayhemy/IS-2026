@@ -174,6 +174,46 @@ function izaberiProjekat(id) {
     prikazi();
 }
 
+
+// Šta član tima može da uradi sa zadatkom - zavisi od stanja (dijagram stanja zadatka)
+function akcijaZadatka(stanje) {
+    switch (stanje) {
+        case 'Dodeljen':
+            return `<button class="dugme siroko" type="button"><i class="fa-solid fa-play"></i> Započni rad</button>`;
+        case 'U Radu':
+            return `<button class="dugme siroko" type="button"><i class="fa-solid fa-upload"></i> Predaj materijal</button>`;
+        case 'Za Doradu':
+            return `<button class="dugme siroko" type="button"><i class="fa-solid fa-rotate-left"></i> Započni doradu</button>`;
+        case 'Predat Na Pregled':
+            return `<p class="napomena"><i class="fa-regular fa-hourglass-half"></i> Čeka pregled projektnog menadžera</p>`;
+        default:
+            return '';      // Završen - nema više šta da se radi
+    }
+}
+
+// Jedna kartica zadatka (za stranu Moji zadaci)
+function karticaZadatka(z) {
+    const faza = FAZE.find(f => f.id_faze === z.faza);
+    const projekat = PROJEKTI.find(p => p.id_projekta === faza.projekat);
+    const danasnji = new Date().toISOString().slice(0, 10);
+    const kasni = z.stanje !== 'Završen' && z.rok < danasnji;
+    return `
+        <div class="kartica">
+            <div class="kartica-vrh">
+                <span class="siva">${projekat.naziv} · ${faza.naziv}</span>
+                ${bedz(z.stanje)}
+            </div>
+            <h3>${z.naziv}</h3>
+            <p class="opis">${z.opis || 'Bez opisa.'}</p>
+            <dl>
+                <dt>Vrsta</dt> <dd>${z.vrsta}</dd>
+                <dt>Rok</dt>   <dd class="${kasni ? 'kasni' : ''}">${datum(z.rok)}</dd>
+            </dl>
+            ${akcijaZadatka(z.stanje)}
+        </div>`;
+}
+
+
 // Jedna kartica projekta
 function karticaProjekta(p) {
     return `
@@ -298,10 +338,23 @@ const STRANE = {
         <p class="podnaslov">Verzije scenarija i njihove scene.</p>
         <div class="uskoro">Ovde će biti verzije scenarija.</div>`,
 
-    moji: () => `
-        <h1>Moji zadaci</h1>
-        <p class="podnaslov">Zadaci koji su vam dodeljeni.</p>
-        <div class="uskoro">Ovde će biti vaši zadaci.</div>`,
+        moji: () => {
+        // Zadaci koji su dodeljeni prijavljenom zaposlenom (preko tabele Dodela_zadatka)
+        const moji = ZADACI.filter(z => clanZadatka(z.id_zadatka) === korisnik.id_zaposlenog);
+        const aktivni = moji.filter(z => z.stanje !== 'Završen');
+        const zavrseni = moji.filter(z => z.stanje === 'Završen');
+        const nema = '<p class="siva">Nema zadataka.</p>';
+
+        return `
+            <h1>Moji zadaci</h1>
+            <p class="podnaslov">Aktivnih: ${aktivni.length} · završenih: ${zavrseni.length}</p>
+
+            <h2 class="naslov-sekcije">Aktivni</h2>
+            <div class="grid">${aktivni.map(karticaZadatka).join('') || nema}</div>
+
+            <h2 class="naslov-sekcije">Završeni</h2>
+            <div class="grid">${zavrseni.map(karticaZadatka).join('') || nema}</div>`;
+    },
 
         
 
