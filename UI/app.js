@@ -96,7 +96,8 @@ const STAVKE = {
     zadaci:    { naziv: 'Zadaci',    ikona: 'fa-list-check' },
     pregled:   { naziv: 'Pregled materijala', ikona: 'fa-magnifying-glass' },
     scenario:  { naziv: 'Scenario',  ikona: 'fa-scroll' },
-    moji:      { naziv: 'Moji zadaci', ikona: 'fa-clipboard-list' }
+    moji:      { naziv: 'Moji zadaci', ikona: 'fa-clipboard-list' },
+    montaza:   { naziv: 'Montaža',   ikona: 'fa-scissors' }
 };
 
 // Koje stavke vidi koja uloga. Uloga koje još nema ovde vidi samo Početnu.
@@ -104,7 +105,15 @@ const MENI_PO_ULOGAMA = {
     'Administrator': ['pocetna', 'zaposleni'],
     'Producent':     ['pocetna', 'projekti', 'budzet'],
     'Projektni menadžer': ['pocetna', 'projekti', 'faze', 'zadaci', 'pregled'],
-    'Reditelj':      ['pocetna', 'scenario', 'moji']
+    'Reditelj':      ['pocetna', 'scenario', 'moji'],
+    'Scenarista':    ['pocetna', 'scenario', 'moji'],
+    'Montažer':      ['pocetna', 'moji', 'montaza'],
+
+    // Ostali članovi produkcionog tima vide samo svoje zadatke
+    'Storyboarder':   ['pocetna', 'moji'],
+    'Dizajner':       ['pocetna', 'moji'],
+    'Animator':       ['pocetna', 'moji'],
+    'Audio dizajner': ['pocetna', 'moji']
 };
 
 
@@ -160,10 +169,17 @@ const STRANE = {
     moji: () => `
         <h1>Moji zadaci</h1>
         <p class="podnaslov">Zadaci koji su vam dodeljeni.</p>
-        <div class="uskoro">Ovde će biti vaši zadaci.</div>`
+        <div class="uskoro">Ovde će biti vaši zadaci.</div>`,
 
+        
 
+    montaza: () => `
+        <h1>Montaža filma</h1>
+        <p class="podnaslov">Sastavljanje filma od odobrenih materijala, scenu po scenu.</p>
+        <div class="uskoro">Ovde će biti stavke montaže.</div>`
 };
+
+
 
 
 
