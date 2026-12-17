@@ -15,6 +15,9 @@ const neuspesniPokusaji = {};      // npr. { dizajner: 2 }
 const zakljucaniNalozi = [];       // npr. ['dizajner']
 
 
+
+let izabraniProjekat = 1;          // projekat izabran u padajućem meniju (na strani Zadaci)
+
 /* ---------- PRIJAVA ----------
    Vraća tekst greške ako prijava nije uspela, ili null ako jeste.
    Redosled provera prati slučaj upotrebe "Prijava na sistem".       */
@@ -139,9 +142,36 @@ function novac(iznos, valuta) {
 }
 
 // Mala oznaka statusa. Svaki status ima svoj izgled (klasa u styles.css).
+// Nazivi statusa su isti kao u enumeracijama iz baze.
 function bedz(status) {
-    const klase = { 'U pripremi': 'svetao', 'U toku': 'taman', 'Završen': 'okvir' };
+    const klase = {
+        // Status_projekta
+        'U Pripremi': 'svetao', 'U Toku': 'taman', 'Završen': 'okvir',
+        // Status_faze
+        'Planirana': 'prazan', 'Završena': 'okvir',
+        // Stanje_zadatka
+        'Kreiran': 'prazan', 'Dodeljen': 'svetao', 'U Radu': 'taman',
+        'Predat Na Pregled': 'isprekidan', 'Za Doradu': 'prugast'
+    };
     return `<span class="bedz ${klase[status] || ''}">${status}</span>`;
+}
+
+// Ime i prezime zaposlenog po id-ju
+function imeZaposlenog(id) {
+    const z = ZAPOSLENI.find(z => z.id_zaposlenog === id);
+    return z ? `${z.ime} ${z.prezime}` : '—';
+}
+
+// Kome je zadatak trenutno dodeljen (važeća dodela = nema datum oduzimanja)
+function clanZadatka(idZadatka) {
+    const dodela = DODELE.find(d => d.zadatak === idZadatka && !d.datum_oduzimanja);
+    return dodela ? dodela.clan_tima : null;
+}
+
+// Promena projekta u padajućem meniju
+function izaberiProjekat(id) {
+    izabraniProjekat = Number(id);
+    prikazi();
 }
 
 // Jedna kartica projekta
@@ -212,10 +242,51 @@ const STRANE = {
         <p class="podnaslov">Definisanje faza i njihovog redosleda za projekat.</p>
         <div class="uskoro">Ovde će biti spisak faza.</div>`,
 
-    zadaci: () => `
-        <h1>Zadaci</h1>
-        <p class="podnaslov">Kreiranje zadataka i dodela članovima tima.</p>
-        <div class="uskoro">Ovde će biti spisak zadataka.</div>`,
+        zadaci: () => {
+        // Zadaci izabranog projekta: projekat → njegove faze → zadaci tih faza
+        const projekat = PROJEKTI.find(p => p.id_projekta === izabraniProjekat);
+        const faze = FAZE.filter(f => f.projekat === izabraniProjekat);
+        const zadaci = ZADACI.filter(z => faze.some(f => f.id_faze === z.faza));
+        const danasnji = new Date().toISOString().slice(0, 10);    // npr. '2026-12-17'
+
+        const redovi = zadaci.map(z => {
+            const faza = FAZE.find(f => f.id_faze === z.faza);
+            const clan = clanZadatka(z.id_zadatka);
+            const kasni = z.stanje !== 'Završen' && z.rok < danasnji;
+            return `
+                <tr>
+                    <td><strong>${z.naziv}</strong><br><span class="siva">${faza.naziv}</span></td>
+                    <td>${z.vrsta}</td>
+                    <td>${clan ? imeZaposlenog(clan) : '<span class="siva">nije dodeljen</span>'}</td>
+                    <td class="${kasni ? 'kasni' : ''}">${datum(z.rok)}${kasni ? ' <i class="fa-solid fa-triangle-exclamation"></i>' : ''}</td>
+                    <td>${bedz(z.stanje)}</td>
+                </tr>`;
+        }).join('');
+
+        return `
+            <div class="zaglavlje-strane">
+                <div>
+                    <h1>Zadaci</h1>
+                    <p class="podnaslov">Projekat: ${projekat.naziv} · zadataka: ${zadaci.length}</p>
+                </div>
+                <div class="akcije">
+                    <select class="izbor" onchange="izaberiProjekat(this.value)">
+                        ${PROJEKTI.map(p => `<option value="${p.id_projekta}" ${p.id_projekta === izabraniProjekat ? 'selected' : ''}>${p.naziv}</option>`).join('')}
+                    </select>
+                    <button class="dugme" type="button"><i class="fa-solid fa-plus"></i> Novi zadatak</button>
+                </div>
+            </div>
+            <div class="tabela-okvir">
+                <table>
+                    <thead>
+                        <tr><th>Zadatak</th><th>Vrsta</th><th>Član tima</th><th>Rok</th><th>Stanje</th></tr>
+                    </thead>
+                    <tbody>
+                        ${redovi || '<tr><td colspan="5" class="prazno">Ovaj projekat još nema zadataka.</td></tr>'}
+                    </tbody>
+                </table>
+            </div>`;
+    },
 
     pregled: () => `
         <h1>Pregled materijala</h1>

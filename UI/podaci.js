@@ -29,3 +29,41 @@ const PROJEKTI = [
     { id_projekta: 2, producent: 2, naziv: 'Robot Bata', zanr: 'Avantura', opis: 'Serijal o malom robotu koji uči kako da bude prijatelj.', trajanje: '00:22:00', narucilac: 'Netflix', status: 'U pripremi', datum_kreiranja: '2026-11-20', datum_zavrsetka: '2027-12-31', ukupni_budzet: 450000, valuta: 'EUR' },
     { id_projekta: 3, producent: 2, naziv: 'Zimska priča', zanr: 'Porodični', opis: 'Novogodišnja priča o snesku koji ne želi da se otopi.', trajanje: '00:08:30', narucilac: 'Studio B', status: 'Završen', datum_kreiranja: '2025-10-01', datum_zavrsetka: '2026-01-15', ukupni_budzet: 60000, valuta: 'EUR' }
 ];
+
+
+/* =========================================================
+   Demo faze, zadaci i dodele - polja su ista kao u tabelama
+   Faza_produkcije, Zadatak i Dodela_zadatka.
+   projekat = id_projekta, faza = id_faze, zadatak = id_zadatka,
+   clan_tima i dodelio = id_zaposlenog
+   ========================================================= */
+
+const FAZE = [
+    { id_faze: 1, projekat: 1, naziv: 'Predprodukcija', opis: 'Scenario, storyboard i dizajn likova', redni_broj: 1, planirani_budzet: 30000, planirani_datum_pocetka: '2026-09-01', planirani_datum_zavrsetka: '2026-11-15', datum_pocetka: '2026-09-01', datum_zavrsetka: '2026-11-14', status: 'Završena' },
+    { id_faze: 2, projekat: 1, naziv: 'Produkcija',     opis: 'Animacija svih scena',                 redni_broj: 2, planirani_budzet: 65000, planirani_datum_pocetka: '2026-11-16', planirani_datum_zavrsetka: '2027-02-15', datum_pocetka: '2026-11-16', datum_zavrsetka: null,         status: 'U Toku' },
+    { id_faze: 3, projekat: 1, naziv: 'Postprodukcija', opis: 'Zvuk i montaža',                       redni_broj: 3, planirani_budzet: 25000, planirani_datum_pocetka: '2027-02-16', planirani_datum_zavrsetka: '2027-03-31', datum_pocetka: null,         datum_zavrsetka: null,         status: 'Planirana' },
+    { id_faze: 4, projekat: 2, naziv: 'Razvoj ideje',   opis: 'Koncept i pilot scenario',             redni_broj: 1, planirani_budzet: 40000, planirani_datum_pocetka: '2026-12-01', planirani_datum_zavrsetka: '2027-02-28', datum_pocetka: '2026-12-01', datum_zavrsetka: null,         status: 'U Toku' }
+];
+
+const ZADACI = [
+    { id_zadatka: 1, naziv: 'Scenario - finalna verzija',        opis: 'Konačna verzija scenarija sa tri scene.',  rok: '2026-10-01', vrsta: 'Scenario',  stanje: 'Završen',           faza: 1 },
+    { id_zadatka: 2, naziv: 'Režija animatika',                  opis: 'Grubi animatik celog filma.',              rok: '2026-11-10', vrsta: 'Režija',    stanje: 'Završen',           faza: 1 },
+    { id_zadatka: 3, naziv: 'Animacija scene 1 - šuma noću',     opis: 'Lisica izlazi iz jazbine i gleda u mesec.', rok: '2026-12-20', vrsta: 'Animacija', stanje: 'Predat Na Pregled', faza: 2 },
+    { id_zadatka: 4, naziv: 'Animacija scene 2 - penjanje na drvo', opis: 'Sekvenca od oko 40 sekundi.',           rok: '2027-01-10', vrsta: 'Animacija', stanje: 'U Radu',            faza: 2 },
+    { id_zadatka: 5, naziv: 'Ispravka scenarija scene 3',        opis: 'Skratiti završnu scenu.',                  rok: '2026-12-12', vrsta: 'Scenario',  stanje: 'Za Doradu',         faza: 2 },
+    { id_zadatka: 6, naziv: 'Animacija scene 3 - na brdu',       opis: '',                                         rok: '2027-01-30', vrsta: 'Animacija', stanje: 'Kreiran',           faza: 2 },
+    { id_zadatka: 7, naziv: 'Montaža probne verzije',            opis: 'Spojiti scene 1-3 bez zvuka.',             rok: '2027-03-10', vrsta: 'Montaža',   stanje: 'Dodeljen',          faza: 3 },
+    { id_zadatka: 8, naziv: 'Pilot scenario',                    opis: 'Prva epizoda serijala.',                   rok: '2027-01-15', vrsta: 'Scenario',  stanje: 'U Radu',            faza: 4 }
+];
+
+// Ko radi na kom zadatku. Zadatak 6 još nije dodeljen, pa za njega nema reda.
+// datum_oduzimanja: null znači da je dodela još važeća.
+const DODELE = [
+    { id_dodele: 1, zadatak: 1, clan_tima: 7, dodelio: 3, datum_dodele: '2026-09-05', datum_oduzimanja: null, preopterecen: false },
+    { id_dodele: 2, zadatak: 2, clan_tima: 4, dodelio: 3, datum_dodele: '2026-10-02', datum_oduzimanja: null, preopterecen: false },
+    { id_dodele: 3, zadatak: 3, clan_tima: 5, dodelio: 3, datum_dodele: '2026-11-17', datum_oduzimanja: null, preopterecen: false },
+    { id_dodele: 4, zadatak: 4, clan_tima: 5, dodelio: 3, datum_dodele: '2026-11-17', datum_oduzimanja: null, preopterecen: false },
+    { id_dodele: 5, zadatak: 5, clan_tima: 7, dodelio: 3, datum_dodele: '2026-11-20', datum_oduzimanja: null, preopterecen: false },
+    { id_dodele: 6, zadatak: 7, clan_tima: 8, dodelio: 3, datum_dodele: '2026-12-01', datum_oduzimanja: null, preopterecen: false },
+    { id_dodele: 7, zadatak: 8, clan_tima: 7, dodelio: 3, datum_dodele: '2026-12-02', datum_oduzimanja: null, preopterecen: false }
+];
