@@ -129,12 +129,14 @@ function meniZaUlogu(uloga) {
 
 /* ---------- POMOĆNE FUNKCIJE ZA PRIKAZ ---------- */
 
-// '2027-03-31' → '31.03.2027.'
+// '2027-03-31' → '31.03.2027.'   i   '2026-12-16 15:45' → '16.12.2026. 15:45'
 function datum(d) {
     if (!d) return '—';
-    const [godina, mesec, dan] = d.split('-');
-    return `${dan}.${mesec}.${godina}.`;
+    const [dan_deo, vreme] = d.split(' ');
+    const [godina, mesec, dan] = dan_deo.split('-');
+    return `${dan}.${mesec}.${godina}.` + (vreme ? ' ' + vreme : '');
 }
+
 
 // 120000, 'EUR' → '120.000 EUR'
 function novac(iznos, valuta) {
@@ -151,7 +153,12 @@ function bedz(status) {
         'Planirana': 'prazan', 'Završena': 'okvir',
         // Stanje_zadatka
         'Kreiran': 'prazan', 'Dodeljen': 'svetao', 'U Radu': 'taman',
-        'Predat Na Pregled': 'isprekidan', 'Za Doradu': 'prugast'
+               'Predat Na Pregled': 'isprekidan', 'Za Doradu': 'prugast',
+        // Stanje_materijala (materijal, scenario, montaža)
+        'U Izradi': 'prazan', 'Predat': 'isprekidan', 'U Pregledu': 'svetao',
+        'Odobren': 'okvir', 'Vraćen Na Doradu': 'prugast',
+        // Status naloga zaposlenog
+        'Aktivan': 'okvir', 'Deaktiviran': 'prazan', 'Zaključan': 'prugast'
     };
     return `<span class="bedz ${klase[status] || ''}">${status}</span>`;
 }
@@ -168,10 +175,76 @@ function clanZadatka(idZadatka) {
     return dodela ? dodela.clan_tima : null;
 }
 
-// Promena projekta u padajućem meniju
-function izaberiProjekat(id) {
-    izabraniProjekat = Number(id);
-    prikazi();
+
+// Padajući meni za izbor projekta (koristi se na više strana).
+// lista = projekti koje korisnik sme da vidi
+function izborProjekta(lista) {
+    // Ako izabrani projekat nije u listi (npr. drugi korisnik), uzmi prvi
+    if (!lista.some(p => p.id_projekta === izabraniProjekat)) {
+        izabraniProjekat = lista[0].id_projekta;
+    }
+    return `
+        <select class="izbor" onchange="izaberiProjekat(this.value)">
+            ${lista.map(p => `<option value="${p.id_projekta}" ${p.id_projekta === izabraniProjekat ? 'selected' : ''}>${p.naziv}</option>`).join('')}
+        </select>`;
+}
+
+// Projekti koje prijavljeni korisnik vidi: producent samo svoje, ostali sve
+function vidljiviProjekti() {
+    return korisnik.uloga === 'Producent'
+        ? PROJEKTI.filter(p => p.producent === korisnik.id_zaposlenog)
+        : PROJEKTI;
+}
+
+// 131900000 → '131.9 MB'
+function velicina(bajtovi) {
+    return (bajtovi / 1000000).toFixed(1) + ' MB';
+}
+
+// '00:03:40' → 220 sekundi, i obrnuto
+function uSekunde(vreme) {
+    const [h, m, s] = vreme.split(':').map(Number);
+    return h * 3600 + m * 60 + s;
+}
+function uVreme(sekunde) {
+    const dvocifreno = (n) => String(n).padStart(2, '0');
+    return `${dvocifreno(Math.floor(sekunde / 3600))}:${dvocifreno(Math.floor(sekunde % 3600 / 60))}:${dvocifreno(sekunde % 60)}`;
+}
+
+// Istorija verzija (materijala ili scenarija): od najnovije ka najstarijoj, sa odlukom ako postoji
+function istorijaVerzija(verzije) {
+    return verzije
+        .slice()                                              // kopija, da ne menjamo originalni redosled
+        .sort((a, b) => b.broj_verzije - a.broj_verzije)
+        .map(v => {
+            const odluka = ODLUKE.find(o => o.verzija === v.id_verzije);
+            const fajlovi = FAJLOVI.filter(f => f.verzija === v.id_verzije);
+            return `
+                <div class="verzija ${odluka ? (odluka.odobren ? 'odobrena' : 'vracena') : 'ceka'}">
+                    <div class="verzija-vrh">
+                        <strong>Verzija ${v.broj_verzije}</strong>
+                        <span class="siva">${imeZaposlenog(v.autor)} · ${datum(v.datum_predaje)}</span>
+                    </div>
+                    ${v.napomena ? `<p>${v.napomena}</p>` : ''}
+                    ${fajlovi.map(f => `<div class="fajl"><i class="fa-regular fa-file"></i> ${f.naziv_fajla} <span class="siva">${velicina(f.velicina)}</span></div>`).join('')}
+                    <p class="odluka">${odluka
+                        ? `<i class="fa-solid ${odluka.odobren ? 'fa-check' : 'fa-rotate-left'}"></i> ${odluka.odobren ? 'Odobreno' : 'Vraćeno na doradu'} (${imeZaposlenog(odluka.odgovorni)}): ${odluka.komentar}`
+                        : '<i class="fa-regular fa-hourglass-half"></i> Čeka odluku'}</p>
+                </div>`;
+        }).join('');
+}
+
+// Polje za komentar + dugmad "Vrati na doradu" i "Odobri" (za sada ne rade ništa)
+function odlukaForma() {
+    return `
+        <div class="odluka-forma">
+            <label>Komentar</label>
+            <textarea placeholder="Obavezan ako se vraća na doradu - šta treba ispraviti?"></textarea>
+            <div class="akcije desno">
+                <button class="dugme svetlo" type="button"><i class="fa-solid fa-rotate-left"></i> Vrati na doradu</button>
+                <button class="dugme" type="button"><i class="fa-solid fa-check"></i> Odobri</button>
+            </div>
+        </div>`;
 }
 
 
@@ -241,11 +314,45 @@ const STRANE = {
         <h1>Zdravo, ${korisnik.ime}!</h1>
         <p class="podnaslov">Prijavljeni ste kao ${korisnik.uloga}.</p>`,
 
-    zaposleni: () => `
-        <h1>Zaposleni</h1>
-        <p class="podnaslov">Upravljanje zaposlenima i korisničkim nalozima.</p>
-        <div class="uskoro">Ovde će biti spisak zaposlenih.</div>`
+        zaposleni: () => {
+        const redovi = ZAPOSLENI.map(z => {
+            const status = z.deaktiviran_nalog ? 'Deaktiviran'
+                         : zakljucaniNalozi.includes(z.korisnicko_ime) ? 'Zaključan'
+                         : 'Aktivan';
+            return `
+                <tr>
+                    <td><strong>${z.ime} ${z.prezime}</strong><br><span class="siva">${z.email}</span></td>
+                    <td>${z.uloga}</td>
+                    <td>${z.korisnicko_ime}</td>
+                    <td>${z.telefon}</td>
+                    <td>${datum(z.datum_zaposlenja)}</td>
+                    <td>${bedz(status)}</td>
+                    <td class="desno">
+                        <div class="akcije desno">
+                            <button class="dugme malo svetlo" type="button"><i class="fa-solid fa-pen"></i> Izmeni</button>
+                            <button class="dugme malo ${z.deaktiviran_nalog ? '' : 'svetlo'}" type="button">${z.deaktiviran_nalog ? 'Aktiviraj' : 'Deaktiviraj'}</button>
+                        </div>
+                    </td>
+                </tr>`;
+        }).join('');
 
+        return `
+            <div class="zaglavlje-strane">
+                <div>
+                    <h1>Zaposleni</h1>
+                    <p class="podnaslov">Upravljanje zaposlenima i korisničkim nalozima · ukupno: ${ZAPOSLENI.length}</p>
+                </div>
+                <button class="dugme" type="button"><i class="fa-solid fa-user-plus"></i> Novi zaposleni</button>
+            </div>
+            <div class="tabela-okvir">
+                <table>
+                    <thead>
+                        <tr><th>Ime i prezime</th><th>Uloga</th><th>Korisničko ime</th><th>Telefon</th><th>Zaposlen</th><th>Nalog</th><th></th></tr>
+                    </thead>
+                    <tbody>${redovi}</tbody>
+                </table>
+            </div>`;
+    }
         ,
 
         projekti: () => {
@@ -272,15 +379,120 @@ const STRANE = {
             </div>`;
     },
 
-    budzet: () => `
-        <h1>Budžet i rokovi</h1>
-        <p class="podnaslov">Planiranje budžeta po fazama i evidencija troškova.</p>
-        <div class="uskoro">Ovde će biti budžet po fazama.</div>`,
+        budzet: () => {
+        const izbor = izborProjekta(vidljiviProjekti());
+        const projekat = PROJEKTI.find(p => p.id_projekta === izabraniProjekat);
+        const faze = FAZE.filter(f => f.projekat === izabraniProjekat).sort((a, b) => a.redni_broj - b.redni_broj);
+        const troskovi = TROSKOVI.filter(t => faze.some(f => f.id_faze === t.faza));
 
-        faze: () => `
-        <h1>Faze produkcije</h1>
-        <p class="podnaslov">Definisanje faza i njihovog redosleda za projekat.</p>
-        <div class="uskoro">Ovde će biti spisak faza.</div>`,
+        const utrosenoFaze = (idFaze) => TROSKOVI.filter(t => t.faza === idFaze).reduce((zbir, t) => zbir + t.iznos, 0);
+        const utroseno = troskovi.reduce((zbir, t) => zbir + t.iznos, 0);
+        const rasporedjeno = faze.reduce((zbir, f) => zbir + f.planirani_budzet, 0);
+
+        const redoviFaza = faze.map(f => {
+            const u = utrosenoFaze(f.id_faze);
+            const procenat = f.planirani_budzet ? Math.round(u / f.planirani_budzet * 100) : 0;
+            return `
+                <tr>
+                    <td><strong>${f.naziv}</strong></td>
+                    <td>${bedz(f.status)}</td>
+                    <td>${datum(f.planirani_datum_pocetka)} – ${datum(f.planirani_datum_zavrsetka)}</td>
+                    <td>${novac(f.planirani_budzet, projekat.valuta)}</td>
+                    <td>${novac(u, projekat.valuta)}</td>
+                    <td class="sirina-progresa">
+                        <div class="progres ${procenat > 100 ? 'preko' : ''}"><div style="width:${Math.min(procenat, 100)}%"></div></div>
+                        <span class="siva">${procenat}%</span>
+                    </td>
+                </tr>`;
+        }).join('');
+
+        const redoviTroskova = troskovi
+            .slice().sort((a, b) => b.datum.localeCompare(a.datum))
+            .map(t => `
+                <tr>
+                    <td>${datum(t.datum)}</td>
+                    <td>${FAZE.find(f => f.id_faze === t.faza).naziv}</td>
+                    <td>${t.opis}</td>
+                    <td class="desno"><strong>${novac(t.iznos, projekat.valuta)}</strong></td>
+                </tr>`).join('');
+
+        return `
+            <div class="zaglavlje-strane">
+                <div>
+                    <h1>Budžet i rokovi</h1>
+                    <p class="podnaslov">Projekat: ${projekat.naziv} · rok završetka: ${datum(projekat.datum_zavrsetka)}</p>
+                </div>
+                <div class="akcije">
+                    ${izbor}
+                    <button class="dugme svetlo" type="button"><i class="fa-solid fa-pen-ruler"></i> Planiraj budžet</button>
+                    <button class="dugme" type="button"><i class="fa-solid fa-plus"></i> Dodaj trošak</button>
+                </div>
+            </div>
+
+            <div class="statistika">
+                <div class="kartica stat"><span class="siva">Ukupni budžet</span><strong>${novac(projekat.ukupni_budzet, projekat.valuta)}</strong></div>
+                <div class="kartica stat"><span class="siva">Utrošeno</span><strong>${novac(utroseno, projekat.valuta)}</strong></div>
+                <div class="kartica stat"><span class="siva">Preostalo</span><strong>${novac(projekat.ukupni_budzet - utroseno, projekat.valuta)}</strong></div>
+                <div class="kartica stat"><span class="siva">Neraspoređeno po fazama</span><strong>${novac(projekat.ukupni_budzet - rasporedjeno, projekat.valuta)}</strong></div>
+            </div>
+
+            <h2 class="naslov-sekcije">Po fazama</h2>
+            <div class="tabela-okvir">
+                <table>
+                    <thead><tr><th>Faza</th><th>Status</th><th>Planirani period</th><th>Planirano</th><th>Utrošeno</th><th>Iskorišćenost</th></tr></thead>
+                    <tbody>${redoviFaza || '<tr><td colspan="6" class="prazno">Projekat još nema faza.</td></tr>'}</tbody>
+                </table>
+            </div>
+
+            <h2 class="naslov-sekcije">Troškovi</h2>
+            <div class="tabela-okvir">
+                <table>
+                    <thead><tr><th>Datum</th><th>Faza</th><th>Opis</th><th class="desno">Iznos</th></tr></thead>
+                    <tbody>${redoviTroskova || '<tr><td colspan="4" class="prazno">Nema evidentiranih troškova.</td></tr>'}</tbody>
+                </table>
+            </div>`;
+    },
+
+    faze: () => {
+        const izbor = izborProjekta(vidljiviProjekti());
+        const projekat = PROJEKTI.find(p => p.id_projekta === izabraniProjekat);
+        const faze = FAZE.filter(f => f.projekat === izabraniProjekat).sort((a, b) => a.redni_broj - b.redni_broj);
+
+        const stavke = faze.map((f, i) => `
+            <li>
+                <span class="redni-broj">${f.redni_broj}</span>
+                <div class="faza-sadrzaj">
+                    <div class="faza-vrh"><strong>${f.naziv}</strong> ${bedz(f.status)}</div>
+                    <p class="siva">${f.opis}</p>
+                    <p class="siva">
+                        Plan: ${datum(f.planirani_datum_pocetka)} – ${datum(f.planirani_datum_zavrsetka)}
+                        · Stvarno: ${datum(f.datum_pocetka)} – ${datum(f.datum_zavrsetka)}
+                    </p>
+                </div>
+                <div class="akcije">
+                    <button class="dugme malo svetlo" type="button" title="Pomeri gore" ${i === 0 ? 'disabled' : ''}><i class="fa-solid fa-arrow-up"></i></button>
+                    <button class="dugme malo svetlo" type="button" title="Pomeri dole" ${i === faze.length - 1 ? 'disabled' : ''}><i class="fa-solid fa-arrow-down"></i></button>
+                    <button class="dugme malo svetlo" type="button" title="Izmeni"><i class="fa-solid fa-pen"></i></button>
+                    <button class="dugme malo svetlo" type="button" title="Obriši"><i class="fa-solid fa-trash"></i></button>
+                </div>
+            </li>`).join('');
+
+        return `
+            <div class="zaglavlje-strane">
+                <div>
+                    <h1>Faze produkcije</h1>
+                    <p class="podnaslov">Projekat: ${projekat.naziv} · faza: ${faze.length}</p>
+                </div>
+                <div class="akcije">
+                    ${izbor}
+                    <button class="dugme" type="button"><i class="fa-solid fa-plus"></i> Dodaj fazu</button>
+                </div>
+            </div>
+            ${faze.length
+                ? `<ul class="lista-faza">${stavke}</ul>
+                   <div class="akcije desno razmak"><button class="dugme" type="button"><i class="fa-solid fa-check"></i> Potvrdi faze</button></div>`
+                : '<div class="uskoro">Projekat nema faza. Dodajte prvu fazu.</div>'}`;
+    },
 
         zadaci: () => {
         // Zadaci izabranog projekta: projekat → njegove faze → zadaci tih faza
@@ -328,15 +540,113 @@ const STRANE = {
             </div>`;
     },
 
-    pregled: () => `
-        <h1>Pregled materijala</h1>
-        <p class="podnaslov">Odobravanje predatih materijala ili vraćanje na doradu.</p>
-        <div class="uskoro">Ovde će biti materijali koji čekaju pregled.</div>`,
+        pregled: () => {
+        // Materijali izabranog projekta: projekat → faze → zadaci → materijali
+        const izbor = izborProjekta(vidljiviProjekti());
+        const projekat = PROJEKTI.find(p => p.id_projekta === izabraniProjekat);
+        const faze = FAZE.filter(f => f.projekat === izabraniProjekat);
+        const zadaci = ZADACI.filter(z => faze.some(f => f.id_faze === z.faza));
+        const materijali = MATERIJALI.filter(m => zadaci.some(z => z.id_zadatka === m.zadatak));
 
-    scenario: () => `
-        <h1>Scenario</h1>
-        <p class="podnaslov">Verzije scenarija i njihove scene.</p>
-        <div class="uskoro">Ovde će biti verzije scenarija.</div>`,
+        const cekaju = materijali.filter(m => m.stanje === 'Predat' || m.stanje === 'U Pregledu');
+        const ostali = materijali.filter(m => !cekaju.includes(m));
+
+        const karticaZaPregled = (m) => {
+            const zadatak = ZADACI.find(z => z.id_zadatka === m.zadatak);
+            const verzije = VERZIJE_MATERIJALA.filter(v => v.materijal === m.id_materijala);
+            return `
+                <div class="kartica">
+                    <div class="kartica-vrh">
+                        <span class="siva">${m.tip} · zadatak: ${zadatak.naziv}</span>
+                        ${bedz(m.stanje)}
+                    </div>
+                    <h3>${m.naziv}</h3>
+                    ${istorijaVerzija(verzije)}
+                    ${odlukaForma()}
+                </div>`;
+        };
+
+        const redoviOstalih = ostali.map(m => {
+            const zadatak = ZADACI.find(z => z.id_zadatka === m.zadatak);
+            const verzije = VERZIJE_MATERIJALA.filter(v => v.materijal === m.id_materijala);
+            return `
+                <tr>
+                    <td><strong>${m.naziv}</strong><br><span class="siva">${m.tip}</span></td>
+                    <td>${zadatak.naziv}</td>
+                    <td>${verzije.length ? 'v' + verzije.length : '—'}</td>
+                    <td>${bedz(m.stanje)}</td>
+                </tr>`;
+        }).join('');
+
+        return `
+            <div class="zaglavlje-strane">
+                <div>
+                    <h1>Pregled materijala</h1>
+                    <p class="podnaslov">Projekat: ${projekat.naziv} · čeka pregled: ${cekaju.length}</p>
+                </div>
+                ${izbor}
+            </div>
+
+            <h2 class="naslov-sekcije">Čeka pregled</h2>
+            <div class="kolona">${cekaju.map(karticaZaPregled).join('') || '<p class="siva">Nema materijala koji čekaju pregled.</p>'}</div>
+
+            <h2 class="naslov-sekcije">Ostali materijali</h2>
+            <div class="tabela-okvir">
+                <table>
+                    <thead><tr><th>Materijal</th><th>Zadatak</th><th>Verzija</th><th>Stanje</th></tr></thead>
+                    <tbody>${redoviOstalih || '<tr><td colspan="4" class="prazno">Nema drugih materijala.</td></tr>'}</tbody>
+                </table>
+            </div>`;
+    },
+
+    scenario: () => {
+        const izbor = izborProjekta(vidljiviProjekti());
+        const projekat = PROJEKTI.find(p => p.id_projekta === izabraniProjekat);
+        const verzije = VERZIJE_SCENARIJA
+            .filter(v => v.projekat === izabraniProjekat)
+            .sort((a, b) => b.broj_verzije - a.broj_verzije);       // najnovija prva
+        const cekaOdluku = verzije.some(v => v.stanje === 'Predat');
+
+        // Scenarista pravi novu verziju (ne može dok prethodna čeka odluku reditelja)
+        const dugme = korisnik.uloga === 'Scenarista'
+            ? `<button class="dugme" type="button" ${cekaOdluku ? 'disabled title="Prethodna verzija čeka odluku reditelja"' : ''}>
+                   <i class="fa-solid fa-plus"></i> ${verzije.length ? 'Nova verzija' : 'Kreiraj scenario'}</button>`
+            : '';
+
+        const karticaVerzije = (v) => {
+            const odluka = ODLUKE.find(o => o.verzija === v.id_verzije);
+            const scene = SCENE.filter(s => s.verzija === v.id_verzije).sort((a, b) => a.redni_broj - b.redni_broj);
+            const ukupno = uVreme(scene.reduce((zbir, s) => zbir + uSekunde(s.trajanje), 0));
+            return `
+                <div class="kartica">
+                    <div class="kartica-vrh">
+                        <span class="siva">${imeZaposlenog(v.autor)} · ${datum(v.datum_predaje)} · scena: ${scene.length} · trajanje: ${ukupno}</span>
+                        ${bedz(v.stanje)}
+                    </div>
+                    <h3>Verzija ${v.broj_verzije}</h3>
+                    <p class="opis">${v.napomena}</p>
+                    ${odluka ? `<p class="odluka"><i class="fa-solid fa-comment"></i> ${imeZaposlenog(odluka.odgovorni)}: ${odluka.komentar}</p>` : ''}
+                    ${scene.map(s => `
+                        <div class="scena">
+                            <div class="verzija-vrh"><strong>Scena ${s.redni_broj}: ${s.naziv}</strong><span class="siva">${s.trajanje}</span></div>
+                            <span class="siva">Lokacija: ${s.lokacija} · Likovi: ${s.likovi}</span>
+                            <p>${s.opis}</p>
+                            ${s.dijalog ? `<p class="dijalog">${s.dijalog}</p>` : ''}
+                        </div>`).join('')}
+                    ${korisnik.uloga === 'Reditelj' && v.stanje === 'Predat' ? odlukaForma() : ''}
+                </div>`;
+        };
+
+        return `
+            <div class="zaglavlje-strane">
+                <div>
+                    <h1>Scenario</h1>
+                    <p class="podnaslov">Projekat: ${projekat.naziv} · verzija: ${verzije.length}</p>
+                </div>
+                <div class="akcije">${izbor}${dugme}</div>
+            </div>
+            <div class="kolona">${verzije.map(karticaVerzije).join('') || '<div class="uskoro">Scenario za ovaj projekat još ne postoji.</div>'}</div>`;
+    },
 
         moji: () => {
         // Zadaci koji su dodeljeni prijavljenom zaposlenom (preko tabele Dodela_zadatka)
@@ -358,10 +668,71 @@ const STRANE = {
 
         
 
-    montaza: () => `
-        <h1>Montaža filma</h1>
-        <p class="podnaslov">Sastavljanje filma od odobrenih materijala, scenu po scenu.</p>
-        <div class="uskoro">Ovde će biti stavke montaže.</div>`
+        montaza: () => {
+        const izbor = izborProjekta(vidljiviProjekti());
+        const projekat = PROJEKTI.find(p => p.id_projekta === izabraniProjekat);
+        const montaza = MONTAZE.find(m => m.projekat === izabraniProjekat);
+
+        // Scene iz poslednje ODOBRENE verzije scenarija
+        const odobrena = VERZIJE_SCENARIJA
+            .filter(v => v.projekat === izabraniProjekat && v.stanje === 'Odobren')
+            .sort((a, b) => b.broj_verzije - a.broj_verzije)[0];
+        const scene = odobrena ? SCENE.filter(s => s.verzija === odobrena.id_verzije).sort((a, b) => a.redni_broj - b.redni_broj) : [];
+
+        // Odobreni materijali ovog projekta
+        const faze = FAZE.filter(f => f.projekat === izabraniProjekat);
+        const zadaci = ZADACI.filter(z => faze.some(f => f.id_faze === z.faza));
+        const materijali = MATERIJALI.filter(m => m.stanje === 'Odobren' && zadaci.some(z => z.id_zadatka === m.zadatak));
+
+        const stavke = montaza ? STAVKE_MONTAZE.filter(s => s.montaza === montaza.id_montaze).sort((a, b) => a.redni_broj - b.redni_broj) : [];
+        const redovi = stavke.map(s => {
+            const scena = SCENE.find(sc => sc.id_scene === s.scena);
+            return `
+                <tr>
+                    <td>${s.redni_broj}</td>
+                    <td><strong>${scena.naziv}</strong></td>
+                    <td>${s.pocetak}</td>
+                    <td>${s.kraj}</td>
+                    <td>${uVreme(uSekunde(s.kraj) - uSekunde(s.pocetak))}</td>
+                </tr>`;
+        }).join('');
+        const nisuUMontazi = scene.filter(sc => !stavke.some(s => s.scena === sc.id_scene));
+
+        return `
+            <div class="zaglavlje-strane">
+                <div>
+                    <h1>Montaža filma</h1>
+                    <p class="podnaslov">Projekat: ${projekat.naziv} · ${montaza ? 'stanje montaže: ' + montaza.stanje : 'montaža još nije započeta'}</p>
+                </div>
+                <div class="akcije">
+                    ${izbor}
+                    <button class="dugme svetlo" type="button"><i class="fa-solid fa-plus"></i> Dodaj stavku</button>
+                    <button class="dugme" type="button"><i class="fa-solid fa-upload"></i> Predaj montažu</button>
+                </div>
+            </div>
+
+            <h2 class="naslov-sekcije">Stavke montaže</h2>
+            <div class="tabela-okvir">
+                <table>
+                    <thead><tr><th>#</th><th>Scena</th><th>Početak</th><th>Kraj</th><th>Trajanje</th></tr></thead>
+                    <tbody>${redovi || '<tr><td colspan="5" class="prazno">Montaža nema stavki.</td></tr>'}</tbody>
+                </table>
+            </div>
+
+            <div class="grid razmak">
+                <div class="kartica">
+                    <h3>Scene koje nisu u montaži</h3>
+                    ${nisuUMontazi.map(s => `<div class="scena"><strong>Scena ${s.redni_broj}: ${s.naziv}</strong> <span class="siva">${s.trajanje}</span></div>`).join('')
+                        || '<p class="siva">Sve scene iz odobrenog scenarija su u montaži.</p>'}
+                </div>
+                <div class="kartica">
+                    <h3>Odobreni materijali</h3>
+                    ${materijali.map(m => `<div class="scena"><strong>${m.naziv}</strong><br><span class="siva">${m.tip}</span></div>`).join('')
+                        || '<p class="siva">Nema odobrenih materijala.</p>'}
+                </div>
+            </div>`;
+    }
+
 };
 
 

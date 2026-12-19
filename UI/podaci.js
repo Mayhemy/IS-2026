@@ -67,3 +67,96 @@ const DODELE = [
     { id_dodele: 6, zadatak: 7, clan_tima: 8, dodelio: 3, datum_dodele: '2026-12-01', datum_oduzimanja: null, preopterecen: false },
     { id_dodele: 7, zadatak: 8, clan_tima: 7, dodelio: 3, datum_dodele: '2026-12-02', datum_oduzimanja: null, preopterecen: false }
 ];
+
+
+
+/* =========================================================
+   Demo troškovi - tabela Trošak (faza = id_faze)
+   ========================================================= */
+
+const TROSKOVI = [
+    { id_troska: 1, faza: 1, iznos: 18000, datum: '2026-10-01 10:00', opis: 'Honorar scenariste i storyboard-a' },
+    { id_troska: 2, faza: 1, iznos: 9500,  datum: '2026-11-10 14:30', opis: 'Dizajn likova' },
+    { id_troska: 3, faza: 2, iznos: 22000, datum: '2026-12-01 09:15', opis: 'Licence za softver za animaciju' },
+    { id_troska: 4, faza: 2, iznos: 14500, datum: '2026-12-15 12:00', opis: 'Honorari animatora za decembar' },
+    { id_troska: 5, faza: 4, iznos: 6000,  datum: '2026-12-10 11:00', opis: 'Razvoj koncepta lika' }
+];
+
+
+/* =========================================================
+   Demo materijali i verzije - tabele Materijal, Verzija,
+   Verzija_materijala, Fajl_materijala i Odluka.
+   Verzija_materijala i Verzije_scenarija nasleđuju Verziju,
+   pa im se id_verzije ne ponavljaju (1-9 materijali, 11-19 scenario).
+   autor i odgovorni = id_zaposlenog (član produkcionog tima)
+   ========================================================= */
+
+const MATERIJALI = [
+    { id_materijala: 1, zadatak: 2, naziv: 'Animatik celog filma',        tip: 'Skice kadrova',      stanje: 'Odobren' },
+    { id_materijala: 2, zadatak: 3, naziv: 'Scena 1 - šuma noću',         tip: 'Animirana sekvenca', stanje: 'Predat' },
+    { id_materijala: 3, zadatak: 4, naziv: 'Scena 2 - penjanje na drvo',  tip: 'Animirana sekvenca', stanje: 'U Izradi' }
+];
+
+// Verzija + Verzija_materijala (materijal = id_materijala)
+const VERZIJE_MATERIJALA = [
+    { id_verzije: 1, materijal: 1, broj_verzije: 1, autor: 4, napomena: 'Prva verzija animatika.',              datum_predaje: '2026-10-25 16:00' },
+    { id_verzije: 2, materijal: 1, broj_verzije: 2, autor: 4, napomena: 'Skraćen kraj, dodat krupni plan.',     datum_predaje: '2026-11-08 12:30' },
+    { id_verzije: 3, materijal: 2, broj_verzije: 1, autor: 5, napomena: 'Kompletna sekvenca, bez zvuka.',       datum_predaje: '2026-12-05 18:10' },
+    { id_verzije: 4, materijal: 2, broj_verzije: 2, autor: 5, napomena: 'Usporeno kretanje lisice, dodata senka.', datum_predaje: '2026-12-16 15:45' }
+];
+
+const FAJLOVI = [
+    { id_fajla: 1, verzija: 1, naziv_fajla: 'animatik_v1.mp4',       velicina: 48200000,  putanja: '/materijali/1/1/animatik_v1.mp4' },
+    { id_fajla: 2, verzija: 2, naziv_fajla: 'animatik_v2.mp4',       velicina: 51700000,  putanja: '/materijali/1/2/animatik_v2.mp4' },
+    { id_fajla: 3, verzija: 3, naziv_fajla: 'scena1_v1.mp4',         velicina: 126400000, putanja: '/materijali/2/3/scena1_v1.mp4' },
+    { id_fajla: 4, verzija: 4, naziv_fajla: 'scena1_v2.mp4',         velicina: 131900000, putanja: '/materijali/2/4/scena1_v2.mp4' },
+    { id_fajla: 5, verzija: 4, naziv_fajla: 'scena1_v2_kadrovi.pdf', velicina: 2300000,   putanja: '/materijali/2/4/scena1_v2_kadrovi.pdf' }
+];
+
+// Odluka o verziji (odobren: true = odobreno, false = vraćeno na doradu)
+// Verzija bez odluke čeka pregled.
+const ODLUKE = [
+    { id_odluke: 1, verzija: 1,  odgovorni: 3, odobren: false, komentar: 'Kraj je predug, treba ga skratiti.',        datum: '2026-10-27 10:00' },
+    { id_odluke: 2, verzija: 2,  odgovorni: 3, odobren: true,  komentar: 'Odlično, može u produkciju.',               datum: '2026-11-09 09:30' },
+    { id_odluke: 3, verzija: 3,  odgovorni: 3, odobren: false, komentar: 'Lisica se kreće prebrzo u drugom kadru.',   datum: '2026-12-08 11:20' },
+    { id_odluke: 4, verzija: 11, odgovorni: 4, odobren: false, komentar: 'Kraj je predug, skrati ga na jednu scenu.', datum: '2026-09-18 13:00' },
+    { id_odluke: 5, verzija: 12, odgovorni: 4, odobren: true,  komentar: 'Odobreno.',                                 datum: '2026-09-29 10:00' }
+];
+
+
+/* =========================================================
+   Demo scenario - tabele Verzije_scenarija i Scena
+   ========================================================= */
+
+// Verzija + Verzije_scenarija (projekat = id_projekta)
+const VERZIJE_SCENARIJA = [
+    { id_verzije: 11, projekat: 1, broj_verzije: 1, autor: 7, napomena: 'Prva verzija.',                      datum_predaje: '2026-09-15 12:00', stanje: 'Vraćen Na Doradu' },
+    { id_verzije: 12, projekat: 1, broj_verzije: 2, autor: 7, napomena: 'Skraćen kraj, dodat lik sove.',      datum_predaje: '2026-09-28 17:00', stanje: 'Odobren' },
+    { id_verzije: 13, projekat: 2, broj_verzije: 1, autor: 7, napomena: 'Pilot epizoda.',                     datum_predaje: '2026-12-14 20:30', stanje: 'Predat' }
+];
+
+// verzija = id_verzije iz VERZIJE_SCENARIJA
+const SCENE = [
+    { id_scene: 1, verzija: 11, naziv: 'Šuma noću',        redni_broj: 1, opis: 'Lisica primećuje mesec.',                       likovi: 'Lisica',        lokacija: 'Šuma',       dijalog: '',                                   trajanje: '00:03:00' },
+    { id_scene: 2, verzija: 11, naziv: 'Dug put',          redni_broj: 2, opis: 'Lisica putuje kroz celu šumu.',                 likovi: 'Lisica',        lokacija: 'Šuma',       dijalog: '',                                   trajanje: '00:09:00' },
+    { id_scene: 3, verzija: 12, naziv: 'Šuma noću',        redni_broj: 1, opis: 'Lisica izlazi iz jazbine i ugleda pun mesec.',  likovi: 'Lisica',        lokacija: 'Šuma',       dijalog: 'LISICA: Kako je samo blizu...',      trajanje: '00:03:40' },
+    { id_scene: 4, verzija: 12, naziv: 'Penjanje na drvo', redni_broj: 2, opis: 'Lisica pokušava da se popne što više.',         likovi: 'Lisica, Sova',  lokacija: 'Stari hrast', dijalog: 'SOVA: Mesec se ne hvata šapama.',    trajanje: '00:03:30' },
+    { id_scene: 5, verzija: 12, naziv: 'Na brdu',          redni_broj: 3, opis: 'Lisica shvata da je mesec uvek sa njom.',       likovi: 'Lisica',        lokacija: 'Brdo',       dijalog: '',                                   trajanje: '00:04:50' },
+    { id_scene: 6, verzija: 13, naziv: 'Buđenje',          redni_broj: 1, opis: 'Robot se prvi put uključuje u radionici.',      likovi: 'Bata, Majstor', lokacija: 'Radionica',  dijalog: 'BATA: Zdravo... svete?',             trajanje: '00:05:00' },
+    { id_scene: 7, verzija: 13, naziv: 'Prvi prijatelj',   redni_broj: 2, opis: 'Bata upoznaje mačku iz komšiluka.',             likovi: 'Bata, Mačka',   lokacija: 'Dvorište',   dijalog: 'BATA: Da li i ti imaš bateriju?',    trajanje: '00:07:00' }
+];
+
+
+/* =========================================================
+   Demo montaža - tabele Montaža i Stavka_montaže
+   ========================================================= */
+
+const MONTAZE = [
+    { id_montaze: 1, projekat: 1, stanje: 'U Izradi' }
+];
+
+// montaza = id_montaze, scena = id_scene (iz odobrene verzije scenarija)
+const STAVKE_MONTAZE = [
+    { id_stavke: 1, montaza: 1, scena: 3, redni_broj: 1, pocetak: '00:00:00', kraj: '00:03:40' },
+    { id_stavke: 2, montaza: 1, scena: 4, redni_broj: 2, pocetak: '00:03:40', kraj: '00:07:10' }
+];

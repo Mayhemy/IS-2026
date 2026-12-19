@@ -471,3 +471,114 @@ tbody tr:hover td { background: #f7f7f5; }
     text-align: center;
     font-size: .88rem;
 }
+
+
+
+
+
+/* Varijante dugmeta */
+.dugme.svetlo { background: #fff; color: #111; }
+.dugme.svetlo:hover { background: #111; color: #fff; }
+.dugme.malo { padding: 5px 10px; font-size: .8rem; }
+.dugme:disabled { opacity: .35; cursor: not-allowed; }
+.dugme:disabled:hover { background: #111; color: #fff; }
+.dugme.svetlo:disabled:hover { background: #fff; color: #111; }
+
+.akcije.desno { justify-content: flex-end; }
+.desno { text-align: right; }
+.razmak { margin-top: 24px; }
+
+/* Kartice jedna ispod druge (pregled materijala, scenario) */
+.kolona { display: flex; flex-direction: column; gap: 20px; max-width: 860px; }
+
+/* Brojke na vrhu strane Budžet */
+.statistika {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 16px;
+    margin-top: 20px;
+}
+.kartica.stat { display: flex; flex-direction: column; gap: 4px; padding: 14px 18px; }
+.kartica.stat strong { font-family: var(--font-kreda); font-weight: normal; font-size: 1.7rem; }
+
+/* Traka iskorišćenosti budžeta */
+.sirina-progresa { min-width: 150px; }
+.progres {
+    height: 10px;
+    border: 1.5px solid #111;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #fff;
+    margin-bottom: 3px;
+}
+.progres > div { height: 100%; background: #111; }
+.progres.preko > div { background: repeating-linear-gradient(-45deg, #111 0 4px, #777 4px 8px); }
+
+/* Faze: numerisana lista */
+.lista-faza { list-style: none; padding: 0; margin: 20px 0 0; display: flex; flex-direction: column; gap: 12px; }
+.lista-faza li {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: #fff;
+    border: 2px solid #111;
+    border-radius: 12px;
+    padding: 14px 18px;
+    box-shadow: 4px 4px 0 #111;
+}
+.redni-broj {
+    flex-shrink: 0;
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    background: #111;
+    color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-kreda);
+    font-size: 1.3rem;
+}
+.faza-sadrzaj { flex: 1; min-width: 0; }
+.faza-sadrzaj p { margin: 3px 0 0; }
+.faza-vrh { display: flex; align-items: center; gap: 10px; }
+
+/* Verzije materijala / scenarija */
+.verzija {
+    border-left: 4px solid #111;
+    padding: 8px 0 8px 14px;
+    margin: 12px 0;
+    font-size: .9rem;
+}
+.verzija.ceka    { border-left-style: dashed; }
+.verzija.vracena { border-left-color: #999; }
+.verzija p { margin: 4px 0; }
+.verzija-vrh { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.fajl { margin: 4px 0; font-size: .85rem; }
+.odluka { font-style: italic; color: #444; }
+
+/* Polje za odluku (komentar + dugmad) */
+.odluka-forma { margin-top: 16px; padding-top: 14px; border-top: 1.5px dashed #c8c8c4; }
+.odluka-forma label { display: block; font-size: .8rem; font-weight: 600; margin-bottom: 6px; }
+.odluka-forma textarea {
+    width: 100%;
+    min-height: 70px;
+    padding: 10px;
+    border: 2px solid #111;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: .9rem;
+    resize: vertical;
+    margin-bottom: 10px;
+}
+
+/* Scena u scenariju / montaži */
+.scena {
+    border: 1.5px solid #d6d6d2;
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-top: 10px;
+    font-size: .9rem;
+}
+.scena p { margin: 6px 0 0; }
+.dijalog { font-family: 'Courier New', monospace; background: #f4f4f2; padding: 6px 8px; border-radius: 4px; }
+
+/* Dugmad u redu tabele uvek u jednom redu */
+td .akcije { flex-wrap: nowrap; }
