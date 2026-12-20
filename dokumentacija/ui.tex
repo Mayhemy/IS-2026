@@ -1,0 +1,118 @@
+\newpage
+\section{Grafički korisnički interfejs}
+
+Korisnički interfejs informacionog sistema je veb aplikacija koja se otvara u pregledaču i predstavlja prezentacioni sloj sistema. Svi zaposleni studija pristupaju sistemu preko iste stranice za prijavu, a nakon prijave vide samo one delove sistema koji odgovaraju njihovoj ulozi.
+
+Vizuelni identitet je crno-beli i oslanja se na filmske motive: forma za prijavu je postavljena na filmsku klapu, a glavni meni ima izgled filmske trake u kojoj je svaka stavka menija jedan kadar. Stanja projekata, zadataka i materijala prikazana su oznakama koje se međusobno razlikuju po obliku (puna, uokvirena, isprekidana, prugasta), tako da su razumljiva i bez upotrebe boja.
+
+Prikazani podaci su demonstracioni, a nazivi polja i vrednosti stanja odgovaraju modelu baze podataka.
+
+\subsection{Prijava na sistem}
+
+Zaposleni se prijavljuje unosom korisničkog imena i lozinke. Polja za unos postavljena su u redove filmske klape, a u ćeliji \textit{Take} prikazuje se redni broj pokušaja prijave. Ukoliko podaci nisu ispravni, sistem prikazuje poruku ne otkrivajući da li je pogrešno korisničko ime ili lozinka, a posle tri neuspešna pokušaja nalog se zaključava. Prijava nije moguća ni za deaktivirane naloge. Iz forme se može pokrenuti i postupak za zaboravljenu lozinku.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.75\textwidth]{./UI/slike/prijava.png}
+	\caption{Prijava na sistem}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.75\textwidth]{./UI/slike/prijava_zakljucan_nalog.png}
+	\caption{Nalog zaključan posle tri neuspešna pokušaja prijave}
+\end{figure}
+
+Nakon prijave, sa leve strane ekrana prikazuje se meni u obliku filmske trake. Svaka uloga vidi samo svoje stavke, a trenutno otvorena strana označena je crnim kadrom. Na dnu trake nalaze se ime i uloga prijavljenog zaposlenog i opcija za odjavu.
+
+\subsection{Administrator}
+
+Administrator upravlja zaposlenima i njihovim korisničkim nalozima. Na strani \textit{Zaposleni} prikazan je spisak svih zaposlenih sa kontakt podacima, ulogom, korisničkim imenom i statusom naloga (aktivan, deaktiviran ili zaključan). Odavde se dodaje novi zaposleni, menjaju se postojeći podaci i nalog se aktivira ili deaktivira.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{./UI/slike/zaposleni.png}
+	\caption{Upravljanje zaposlenima}
+\end{figure}
+
+\subsection{Producent}
+
+Producent na strani \textit{Projekti} vidi svoje filmske projekte sa osnovnim podacima: žanrom, naručiocem, trajanjem, rokom završetka, budžetom i statusom. Odavde se kreira novi filmski projekat.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{./UI/slike/projekti.png}
+	\caption{Pregled filmskih projekata}
+\end{figure}
+
+Na strani \textit{Budžet i rokovi} producent prati finansije izabranog projekta: ukupni, utrošeni, preostali i neraspoređeni budžet, iskorišćenost budžeta po fazama produkcije i spisak evidentiranih troškova. Odavde se planira budžet po fazama i evidentiraju novi troškovi.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{./UI/slike/budzet.png}
+	\caption{Upravljanje budžetom i rokovima}
+\end{figure}
+
+\subsection{Projektni menadžer}
+
+Projektni menadžer definiše faze produkcije izabranog projekta. Faze su prikazane redom, sa planiranim i stvarnim datumima i statusom, a njihov redosled se može menjati. Kada su faze definisane, menadžer ih potvrđuje.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{./UI/slike/faze.png}
+	\caption{Definisanje faza produkcije}
+\end{figure}
+
+Na strani \textit{Zadaci} prikazani su svi zadaci izabranog projekta, sa fazom kojoj pripadaju, vrstom, članom tima kome su dodeljeni, rokom i stanjem. Zadaci kojima je prošao rok posebno su označeni. Odavde se kreira novi zadatak i dodeljuje članu tima.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{./UI/slike/zadaci.png}
+	\caption{Kreiranje i dodeljivanje zadataka}
+\end{figure}
+
+Na strani \textit{Pregled materijala} menadžer vidi materijale koji čekaju pregled. Za svaki materijal prikazane su sve predate verzije, priloženi fajlovi i ranije odluke. Menadžer materijal odobrava ili ga, uz obavezan komentar, vraća na doradu.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{./UI/slike/pregled_materijala.png}
+	\caption{Pregled i odobravanje materijala}
+\end{figure}
+
+\subsection{Članovi produkcionog tima}
+
+Svaki član produkcionog tima na strani \textit{Moji zadaci} vidi zadatke koji su mu dodeljeni, razdvojene na aktivne i završene. Akcija koja je ponuđena zavisi od stanja zadatka: dodeljeni zadatak se započinje, za zadatak u radu se predaje materijal, zadatak vraćen na doradu ponovo se započinje, a za predati zadatak se čeka pregled projektnog menadžera.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{./UI/slike/moji_zadaci.png}
+	\caption{Pregled dodeljenih zadataka člana tima}
+\end{figure}
+
+\subsection{Scenarista i reditelj}
+
+Scenarista na strani \textit{Scenario} kreira scenario projekta i njegove nove verzije. Za svaku verziju prikazane su scene sa lokacijom, likovima, opisom, dijalogom i trajanjem, kao i komentar reditelja. Nova verzija ne može da se kreira dok prethodna čeka odluku reditelja.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{./UI/slike/scenario.png}
+	\caption{Verzije scenarija}
+\end{figure}
+
+Reditelj na istoj strani pregleda predatu verziju scenarija i odobrava je ili je, uz komentar, vraća scenaristi na doradu.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{./UI/slike/scenario_odobravanje.png}
+	\caption{Odobravanje verzije scenarija}
+\end{figure}
+
+\subsection{Montažer}
+
+Montažer na strani \textit{Montaža} sastavlja film od scena iz odobrene verzije scenarija. Za svaku stavku montaže prikazani su scena, početak, kraj i trajanje. Pored toga, vidi scene koje još nisu uvrštene u montažu i odobrene materijale projekta. Kada je montaža gotova, predaje je na pregled.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{./UI/slike/montaza.png}
+	\caption{Montaža filma}
+\end{figure}

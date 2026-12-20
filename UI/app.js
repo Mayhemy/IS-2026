@@ -176,6 +176,13 @@ function clanZadatka(idZadatka) {
 }
 
 
+
+// Promena projekta u padajućem meniju
+function izaberiProjekat(id) {
+    izabraniProjekat = Number(id);
+    prikazi();
+}
+
 // Padajući meni za izbor projekta (koristi se na više strana).
 // lista = projekti koje korisnik sme da vidi
 function izborProjekta(lista) {
