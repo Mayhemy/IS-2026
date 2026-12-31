@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="sr-Latn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IS Studio za animirane filmove</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="prototip.css">
+</head>
+<body>
+
+    <section id="login-ekran" hidden>
+        <form class="klapa" id="login-forma" novalidate>
+            <div class="klapa-naslov levo">Prijava</div>
+            <div class="klapa-naslov desno">Studio IS</div>
+
+            <label class="klapa-red red-1">
+                <span>Korisnicko ime</span>
+                <input id="korisnicko" type="text" autocomplete="username" spellcheck="false">
+            </label>
+            <label class="klapa-red red-2">
+                <span>Lozinka</span>
+                <input id="lozinka" type="password" autocomplete="current-password">
+            </label>
+
+            <a class="klapa-link" id="zaboravljena-lozinka">Zaboravljena lozinka?</a>
+            <div class="klapa-mala take"><small>Take</small><b id="take-broj">1</b></div>
+            <div class="klapa-mala datum"><small>Datum</small><b id="danasnji-datum">—</b></div>
+
+            <button class="klapa-dugme" type="submit">Prijavi se ▸</button>
+        </form>
+
+        <p class="login-greska" id="login-greska" role="alert"></p>
+
+        <div class="demo-nalozi">
+            Demo nalozi (lozinka za sve: <b>lozinka123</b>):
+            <div class="cipovi" id="demo-cipovi"></div>
+        </div>
+    </section>
+
+    <div id="aplikacija" hidden>
+        <aside class="sidebar">
+            <div class="kadar logo-kadar"><i class="fa-solid fa-film"></i><span>Studio IS</span></div>
+            <nav id="navigacija"></nav>
+            <div class="kadar korisnik-kadar">
+                <strong id="ime-korisnika"></strong>
+                <span id="uloga-korisnika"></span>
+            </div>
+            <button class="kadar" id="odjava" type="button"><i class="fa-solid fa-right-from-bracket"></i><span>Odjavi se</span></button>
+        </aside>
+        <main id="sadrzaj"></main>
+    </div>
+
+    <dialog id="dijalog" aria-labelledby="dijalog-naslov"></dialog>
+    <div id="potvrda" role="status" hidden></div>
+
+    <script src="pomocne.js"></script>
+    <script src="budzet.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
